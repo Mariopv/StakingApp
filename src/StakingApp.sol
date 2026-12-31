@@ -39,10 +39,7 @@ contract StakingApp is Ownable {
     
 
     // External functions
-    function changeStakingPeriod(uint256 newStakingPeriod_) external onlyOwner {
-        stakingPeriod = newStakingPeriod_;
-        emit ChangeStakingPeriod(newStakingPeriod_);
-    }
+  
 
     // 1. Deposit
     function depositTokens(uint256 tokensAmount_) external {
@@ -85,10 +82,14 @@ contract StakingApp is Ownable {
 
     }
 
-
     // function feedContract() external payable onlyOwner {}
     receive() external payable onlyOwner() {
         emit EtherSent(msg.value);
+    }
+
+    function changeStakingPeriod(uint256 newStakingPeriod_) external onlyOwner {
+        stakingPeriod = newStakingPeriod_;
+        emit ChangeStakingPeriod(newStakingPeriod_);
     }
      // Internal functions
 
