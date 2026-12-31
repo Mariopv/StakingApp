@@ -6,7 +6,6 @@ import "../lib/openzeppelin-contracts/contracts/access/Ownable.sol";
 import "../lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol";
 
 contract StakingApp is Ownable {
-
     // 1. Staking token address
     //2. Admin
 
@@ -28,7 +27,13 @@ contract StakingApp is Ownable {
     event Withdrawtokens(address userAddress_, uint256 amount_);
     event EtherSent(uint256 amount_);
 
-    constructor(address stakingToken_, address owner_, uint256 stakingPeriod_, uint256 stakingFixedAmount_, uint256 reward_) Ownable(owner_) {
+    constructor(
+        address stakingToken_,
+        address owner_,
+        uint256 stakingPeriod_,
+        uint256 stakingFixedAmount_,
+        uint256 reward_
+    ) Ownable(owner_) {
         stakingToken = stakingToken_;
         stakingPeriod = stakingPeriod_;
         stakingFixedAmount = stakingFixedAmount_;
@@ -36,10 +41,8 @@ contract StakingApp is Ownable {
     }
 
     // Functions
-    
 
     // External functions
-  
 
     // 1. Deposit
     function depositTokens(uint256 tokensAmount_) external {
@@ -52,8 +55,6 @@ contract StakingApp is Ownable {
 
         emit DepositTokens(msg.sender, tokensAmount_);
     }
-
-
 
     // 2. Withdraw
     function withdrawTokens() external {
@@ -77,13 +78,12 @@ contract StakingApp is Ownable {
         userElapsedPeriod[msg.sender] = block.timestamp;
 
         // Transfer reward
-        (bool success, ) = msg.sender.call{value: reward}("");
+        (bool success,) = msg.sender.call{value: reward}("");
         require(success, "Transfer failed");
-
     }
 
     // function feedContract() external payable onlyOwner {}
-    receive() external payable onlyOwner() {
+    receive() external payable onlyOwner {
         emit EtherSent(msg.value);
     }
 
@@ -91,8 +91,5 @@ contract StakingApp is Ownable {
         stakingPeriod = newStakingPeriod_;
         emit ChangeStakingPeriod(newStakingPeriod_);
     }
-     // Internal functions
-
-
-
+    // Internal functions
 }

@@ -8,7 +8,6 @@ import "../src/StakingApp.sol";
 import "../lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol";
 
 contract StakingAppTest is Test {
-
     StakingApp stakingApp;
     StakingToken stakingToken;
 
@@ -23,29 +22,24 @@ contract StakingAppTest is Test {
     uint256 stakingFixedAmount_ = 10;
     uint256 reward_ = 1 ether;
 
-
     function setUp() external {
         stakingToken = new StakingToken(name_, symbol_, initialSupply_);
         stakingApp = new StakingApp(address(stakingToken), owner_, stakingPeriod_, stakingFixedAmount_, reward_);
     }
 
-    function testStakingTokenCorrectlyDeployed() external view{
+    function testStakingTokenCorrectlyDeployed() external view {
         assert(address(stakingToken) != address(0));
-
     }
 
-    function testStakingAppCorrectlyDeployed() external view{
+    function testStakingAppCorrectlyDeployed() external view {
         assert(address(stakingApp) != address(0));
-
     }
 
     function testchangeStakingPeriodNotOwner() external {
-
         uint256 newStakingPeriod_ = 1;
         vm.expectRevert();
 
         stakingApp.changeStakingPeriod(newStakingPeriod_);
-
     }
 
     function testchangeStakingPeriodOwner() external {
@@ -56,12 +50,11 @@ contract StakingAppTest is Test {
         uint256 stakingPeriodBefore = stakingApp.stakingPeriod();
         stakingApp.changeStakingPeriod(newStakingPeriod_);
         uint256 stakingPeriodAfter = stakingApp.stakingPeriod();
-        
+
         assert(stakingPeriodBefore != newStakingPeriod_);
         assert(stakingPeriodAfter == newStakingPeriod_);
 
         vm.stopPrank();
-
     }
 
     function testContractReceiveEtherCorrectly() external {
@@ -70,17 +63,17 @@ contract StakingAppTest is Test {
         vm.deal(owner_, etherValue);
 
         uint256 balanceBefore = address(stakingApp).balance;
-        (bool success, ) = address(stakingApp).call{value: etherValue}("");
+
+        (bool success,) = address(stakingApp).call{value: etherValue}("");
+
         uint256 balanceAfter = address(stakingApp).balance;
 
-        require (success, "Transfer failed");
+        require(success, "Transfer failed");
 
         assert(balanceBefore != balanceAfter);
         assert(balanceAfter == balanceBefore + etherValue);
-    
+
         vm.stopPrank();
-
     }
-
 }
 

@@ -7,7 +7,6 @@ import "../src/StakingToken.sol";
 import "../lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol";
 
 contract StakingTokenTest is Test {
- 
     StakingToken stakingToken;
     string name = "Staking Token";
     string symbol = "STK";
@@ -23,16 +22,14 @@ contract StakingTokenTest is Test {
 
         // Previous token balance
         uint256 balanceBefore_ = IERC20(address(stakingToken)).balanceOf(randomUser);
-        
+
         stakingToken.mint(amount_);
-        
+
         // After balance token
         uint256 balanceAfter_ = IERC20(address(stakingToken)).balanceOf(randomUser);
 
         assert(balanceAfter_ - balanceBefore_ == amount_);
 
         vm.stopPrank();
-
     }
-    
 }
