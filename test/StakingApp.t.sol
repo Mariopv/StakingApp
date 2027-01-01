@@ -81,7 +81,7 @@ contract StakingAppTest is Test {
     function testDepositTokenIncorrectAmountShouldRevert() external {
         vm.startPrank(randomUser);
 
-        uint256 depositAmount = 1; 
+        uint256 depositAmount = 1;
         vm.expectRevert("Incorrect amount");
         stakingApp.depositTokens(depositAmount);
 
@@ -94,7 +94,7 @@ contract StakingAppTest is Test {
         uint256 balanceBefore = stakingApp.userBalance(randomUser);
         uint256 elapsedPeriodBefore = stakingApp.userElapsedPeriod(randomUser);
 
-        uint256 tokenAmount = stakingApp.stakingFixedAmount(); 
+        uint256 tokenAmount = stakingApp.stakingFixedAmount();
         stakingToken.mint(tokenAmount);
         IERC20(stakingToken).approve(address(stakingApp), tokenAmount);
         stakingApp.depositTokens(tokenAmount);
@@ -102,11 +102,9 @@ contract StakingAppTest is Test {
         uint256 balanceAfter = stakingApp.userBalance(randomUser);
         uint256 elapsedPeriodAfter = stakingApp.userElapsedPeriod(randomUser);
 
-
         assert(balanceAfter == balanceBefore + tokenAmount);
         assert(elapsedPeriodBefore == 0);
         assert(elapsedPeriodAfter == block.timestamp);
-
 
         vm.stopPrank();
     }
@@ -117,7 +115,7 @@ contract StakingAppTest is Test {
         uint256 balanceBefore = stakingApp.userBalance(randomUser);
         uint256 elapsedPeriodBefore = stakingApp.userElapsedPeriod(randomUser);
 
-        uint256 tokenAmount = stakingApp.stakingFixedAmount(); 
+        uint256 tokenAmount = stakingApp.stakingFixedAmount();
         stakingToken.mint(tokenAmount);
         IERC20(stakingToken).approve(address(stakingApp), tokenAmount);
         stakingApp.depositTokens(tokenAmount);
@@ -125,20 +123,60 @@ contract StakingAppTest is Test {
         uint256 balanceAfter = stakingApp.userBalance(randomUser);
         uint256 elapsedPeriodAfter = stakingApp.userElapsedPeriod(randomUser);
 
-
         assert(balanceAfter == balanceBefore + tokenAmount);
         assert(elapsedPeriodBefore == 0);
         assert(elapsedPeriodAfter == block.timestamp);
 
         stakingToken.mint(tokenAmount);
         IERC20(stakingToken).approve(address(stakingApp), tokenAmount);
-         vm.expectRevert("User already deposited");
+        vm.expectRevert("User already deposited");
         stakingApp.depositTokens(tokenAmount);
-
 
         vm.stopPrank();
     }
 
+    function testUserCanOnlyWithdrawZeroWithoutDeposit() external {
+        vm.startPrank(randomUser);
 
+        uint256 balanceBefore = stakingApp.userBalance(randomUser);
+
+        stakingApp.withdrawTokens();
+
+        uint256 balanceAfter = stakingApp.userBalance(randomUser);
+
+        assert(balanceAfter == balanceBefore);
+
+        vm.stopPrank();
+    }
+
+    function testUserWithdrawTokensCorrectly() external {
+        vm.startPrank(randomUser);
+
+        uint256 balanceBefore = stakingApp.userBalance(randomUser);
+        uint256 elapsedPeriodBefore = stakingApp.userElapsedPeriod(randomUser);
+
+        uint256 tokenAmount = stakingApp.stakingFixedAmount();
+        stakingToken.mint(tokenAmount);
+        IERC20(stakingToken).approve(address(stakingApp), tokenAmount);
+        stakingApp.depositTokens(tokenAmount);
+
+        uint256 balanceAfter = stakingApp.userBalance(randomUser);
+        uint256 elapsedPeriodAfter = stakingApp.userElapsedPeriod(randomUser);
+
+        assert(balanceAfter == balanceBefore + tokenAmount);
+        assert(elapsedPeriodBefore == 0);
+        assert(elapsedPeriodAfter == block.timestamp);
+
+        uint256 balanceBeforeWithdraw = IERC20(stakingToken).balanceOf(randomUser);
+        uint256 balanceInMapping = stakingApp.userBalance(randomUser);
+
+        stakingApp.withdrawTokens();
+
+        uint256 balanceAfterWithdraw = IERC20(stakingToken).balanceOf(randomUser);
+
+        assert(balanceAfterWithdraw == balanceBeforeWithdraw + balanceInMapping);
+
+        vm.stopPrank();
+    }
 }
 
